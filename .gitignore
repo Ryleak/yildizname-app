@@ -1,0 +1,7 @@
+node_modules/
+dist/
+kaynaklar/
+docs/
+*.pdf
+.DS_Store
+Thumbs.db

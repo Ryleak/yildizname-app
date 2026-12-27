@@ -1,0 +1,216 @@
+<!doctype html>
+<html lang="tr">
+<head>
+ <meta charset="utf-8">
+ <meta name="viewport" content="width=device-width,initial-scale=1">
+ <meta name="referrer" content="no-referrer">
+ <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'none'">
+ <title>Yıldızname · Sade ve net kişisel mizaç, eş uyumu ve ebced yorumu</title>
+ <meta name="description" content="Adın ve anne adınla yıldızname raporunu çıkar; eş uyumunu, detaylı ebced analizini ve günün en uygun saatlerini sade Türkçeyle oku. Bilgilerin tarayıcında kalır.">
+ <link rel="icon" href="./star.svg">
+ <link rel="stylesheet" href="./app.css">
+ <script defer src="./vendor/moment.js"></script>
+ <script defer src="./vendor/tz.js"></script>
+ <script type="module" src="./app.js"></script>
+</head>
+<body>
+ <header>
+  <a class="brand" href="#yildizname" id="brandLink">
+   <img src="./star.svg" alt="">
+   <span>Yıldızname</span>
+  </a>
+  <nav class="topNav" id="topNav" aria-label="Ana menü">
+   <button type="button" data-tab="personal" aria-current="page">Yıldızname</button>
+   <button type="button" data-tab="compat">Eş &amp; İlişki Uyumu</button>
+   <button type="button" data-tab="ebced">Ebced Hesapla</button>
+   <button type="button" data-tab="hours">Günün Saatleri</button>
+   <button type="button" data-tab="guide">Burç Rehberi</button>
+  </nav>
+  <div class="spacer"></div>
+  <button type="button" class="themeBtn" id="btnTheme" aria-pressed="false">Koyu tema</button>
+ </header>
+
+ <main>
+  <!-- 1. KİŞİSEL YILDIZNAME -->
+  <section id="tab-personal">
+   <div id="personalEntry" class="entry-shell">
+    <div>
+     <h1>Yıldızname raporunu çıkar</h1>
+     <p class="intro-lead">Adını ve anne adını yaz. Karakterini, parlayan yeteneklerini, aşkı, işini ve şans kapılarını tek oturuşta, sade ve net bir dille oku.</p>
+     <form id="personalForm" autocomplete="off">
+      <div class="field">
+       <label for="pName">Adın <small>Soyadı yazma</small></label>
+       <input id="pName" type="text" placeholder="Örn. Ahmet Can veya Zeynep" maxlength="60" required>
+      </div>
+      <div class="field">
+       <label for="pMother">Anne adı</label>
+       <input id="pMother" type="text" placeholder="Örn. Fatma veya Ayşe" maxlength="60" required>
+      </div>
+
+      <div class="seg" role="radiogroup" aria-label="Yorum tonu">
+       <label><input type="radio" name="pGender" value="general" checked> Genel</label>
+       <label><input type="radio" name="pGender" value="female"> Kadın</label>
+       <label><input type="radio" name="pGender" value="male"> Erkek</label>
+      </div>
+
+      <details class="quiet">
+       <summary>Doğum tarihini ekle (isteğe bağlı · yıl ve dönem analizi açılır)</summary>
+       <div class="split-2">
+        <div class="field">
+         <label for="pBirthDate">Doğum tarihi</label>
+         <input id="pBirthDate" type="date" min="1881-01-01" max="2035-12-31">
+        </div>
+        <div class="field">
+         <label for="pBirthTime">Doğum saati</label>
+         <input id="pBirthTime" type="time" value="12:00">
+        </div>
+       </div>
+       <div class="field">
+        <label for="pCitySearch">Doğum şehri</label>
+        <input id="pCitySearch" type="search" placeholder="Şehir ara…" value="Istanbul, TR">
+        <div id="pCityList" class="city-list" hidden></div>
+       </div>
+      </details>
+
+      <div id="personalError" class="error-msg" role="alert"></div>
+      <button type="submit" class="primary-btn">Yıldıznamemi oluştur</button>
+      <button type="button" class="ghost-link" id="btnSamplePersonal">Örnek raporu incele (Mehmet · Fatma) →</button>
+      <div class="privacy">Bilgilerin yalnız bu tarayıcıda hesaplanır; hiçbir yere gönderilmez.</div>
+     </form>
+    </div>
+
+    <aside class="now-preview" id="livePreview">
+     <span class="now-eyebrow">Şu an · İstanbul</span>
+     <h2 id="livePreviewTitle">Günün saati hesaplanıyor…</h2>
+     <p id="livePreviewText"></p>
+     <div class="now-meta" id="livePreviewMeta"></div>
+     <button type="button" class="ghost-link" data-jump="hours">Bugünün tüm saatlerini gör →</button>
+    </aside>
+   </div>
+
+   <article id="personalReport" class="report-shell" hidden></article>
+  </section>
+
+  <!-- 2. EŞ VE İLİŞKİ UYUMU -->
+  <section id="tab-compat" hidden>
+   <div id="compatEntry" class="page-shell">
+    <h1>Eş ve ilişki uyumu</h1>
+    <p class="intro-lead">İki kişinin adını (ve istersen anne adlarını) yaz. Birbirinize en iyi gelen yanları, ev düzeninizi, bereket dengenizi ve sürtüşme anlarındaki pratik çözümü tek oturuşta oku.</p>
+    <form id="compatForm" autocomplete="off">
+     <div class="seg seg-2" role="radiogroup" aria-label="İlişki türü" style="max-width:380px">
+      <label><input type="radio" name="cMode" value="love" checked> Evlilik / Sevgili</label>
+      <label><input type="radio" name="cMode" value="work"> İş Ortaklığı</label>
+     </div>
+     <div class="split-2">
+      <div class="field">
+       <label for="cName1">1. Kişinin adı</label>
+       <input id="cName1" type="text" placeholder="Örn. Ali" maxlength="60" required>
+      </div>
+      <div class="field">
+       <label for="cMother1">Anne adı <small>İsteğe bağlı</small></label>
+       <input id="cMother1" type="text" placeholder="Örn. Fatma" maxlength="60">
+      </div>
+      <div class="field">
+       <label for="cName2">2. Kişinin adı</label>
+       <input id="cName2" type="text" placeholder="Örn. Zeynep" maxlength="60" required>
+      </div>
+      <div class="field">
+       <label for="cMother2">Anne adı <small>İsteğe bağlı</small></label>
+       <input id="cMother2" type="text" placeholder="Örn. Ayşe" maxlength="60">
+      </div>
+     </div>
+     <div id="compatError" class="error-msg" role="alert"></div>
+     <div style="max-width:340px">
+      <button type="submit" class="primary-btn">Detaylı uyumu göster</button>
+     </div>
+     <button type="button" class="ghost-link" id="btnSampleCompat">Örnek uyumu incele (Ali &amp; Zeynep) →</button>
+    </form>
+   </div>
+
+   <article id="compatReport" class="report-shell" hidden></article>
+  </section>
+
+  <!-- 3. EBCED HESAPLA -->
+  <section id="tab-ebced" hidden>
+   <div id="ebcedEntry" class="page-shell">
+    <h1>Ebced hesapla ve yorumla</h1>
+    <p class="intro-lead">Herhangi bir isim, bebek adı, marka veya kelime yaz. Yalnızca sayısal toplamını değil; kök anlamını, harflerinin element dengesini, güçlü fırsatlarını ve manevi karşılığını sade Türkçeyle oku.</p>
+    <form id="ebcedForm" autocomplete="off">
+     <div class="field" style="max-width:560px">
+      <label for="eInput">İsim, marka veya kelime <small>Türkçe ya da Arapça yazabilirsin</small></label>
+      <input id="eInput" type="text" placeholder="Örn. Zeynep, Miraç, Mehmet Can veya marka adı" maxlength="80" required>
+     </div>
+     <div class="seg seg-4" role="radiogroup" aria-label="Ne için hesaplıyorsun?" style="max-width:560px">
+      <label><input type="radio" name="eCtx" value="person" checked> İsim / Kişi</label>
+      <label><input type="radio" name="eCtx" value="baby"> Bebek İsmi</label>
+      <label><input type="radio" name="eCtx" value="brand"> Marka / İş</label>
+      <label><input type="radio" name="eCtx" value="word"> Kelime</label>
+     </div>
+     <div id="ebcedError" class="error-msg" role="alert"></div>
+     <div style="max-width:340px">
+      <button type="submit" class="primary-btn">Ebcedini hesapla ve yorumla</button>
+     </div>
+     <div style="display:flex;flex-wrap:wrap;gap:6px 18px;margin-top:6px">
+      <button type="button" class="ghost-link" data-ebced-sample="Zeynep|person">Örnek: Zeynep (İsim) →</button>
+      <button type="button" class="ghost-link" data-ebced-sample="Miraç|baby">Örnek: Miraç (Bebek) →</button>
+      <button type="button" class="ghost-link" data-ebced-sample="Aslan|brand">Örnek: Aslan (Marka) →</button>
+     </div>
+    </form>
+   </div>
+
+   <article id="ebcedReport" class="report-shell" hidden></article>
+  </section>
+
+  <!-- 4. GÜNÜN SAATLERİ -->
+  <section id="tab-hours" hidden>
+   <div class="page-shell">
+    <h1>Günün en uygun saatleri</h1>
+    <p class="intro-lead">Seçtiğin şehirde güneşin doğuş ve batış saatine göre gün 24 dilime ayrılır. Şu an hangi saatte olduğunu ve bugünün en verimli aralıklarını tek bakışta gör.</p>
+    <div class="split-2" style="max-width:600px;margin-bottom:24px">
+     <div class="field">
+      <label for="hCitySearch">Şehir</label>
+      <input id="hCitySearch" type="search" placeholder="Şehir ara…" value="Istanbul, TR">
+      <div id="hCityList" class="city-list" hidden></div>
+     </div>
+     <div class="field">
+      <label for="hDate">Tarih</label>
+      <input id="hDate" type="date">
+     </div>
+    </div>
+    <div id="hoursContent"></div>
+   </div>
+  </section>
+
+  <!-- 5. BURÇ REHBERİ -->
+  <section id="tab-guide" hidden>
+   <div class="page-shell">
+    <h1>Burç rehberi</h1>
+    <p class="intro-lead">On iki burcun temel mizacını, güçlü yeteneklerini, aşkta ve işte yaklaşımını sade dille oku.</p>
+    <div class="sign-tabs" id="signTabs"></div>
+    <div id="guideBody"></div>
+   </div>
+  </section>
+ </main>
+
+ <footer>
+  <span>Sembolik yorumlar bilimsel öngörü değildir.</span>
+  <span>Bilgilerin tarayıcında kalır.</span>
+ </footer>
+
+ <dialog id="shareDialog" aria-labelledby="shareHead">
+  <div style="display:flex;justify-content:space-between;align-items:center">
+   <h2 id="shareHead" style="font-size:1.2rem">Paylaşım kartı</h2>
+   <form method="dialog"><button class="back-btn" style="padding:5px 10px">Kapat</button></form>
+  </div>
+  <div class="fmt-bar">
+   <button type="button" id="cardFmtPost" aria-pressed="true">Gönderi (kare)</button>
+   <button type="button" id="cardFmtStory" aria-pressed="false">Hikâye (dikey)</button>
+  </div>
+  <img id="cardPreview" class="card-preview" alt="Paylaşım kartı ön izlemesi">
+  <label style="display:flex;align-items:center;gap:8px;font-size:.88rem;margin-bottom:14px;cursor:pointer">
+   <input type="checkbox" id="cardShowName" checked> Kartta isim görünsün
+  </label>
+  <a id="cardDownload" class="primary-btn" style="text-decoration:none" download="yildizname-kart.png">Kartı indir (PNG)</a>
+ </dialog>
+</body>
+</html>
