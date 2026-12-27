@@ -362,7 +362,11 @@ function runCompat(args){
 
    <div class="report-head">
     <h1>${esc(r.p1.name.input)} &amp; ${esc(r.p2.name.input)}</h1>
-    <p class="report-sub">${esc(r.p1.sign.name)} (${esc(r.p1.element.label)}) ile ${esc(r.p2.sign.name)} (${esc(r.p2.element.label)}) · ${esc(r.elementMatch.label)}</p>
+    <p class="report-sub">${esc(r.elementMatch.label)}</p>
+    <div class="pill-row">
+     <span class="pill"><strong>${esc(r.p1.name.input)}:</strong> ${esc(r.p1.sign.name)} · ${esc(r.p1.element.label)} grubu</span>
+     <span class="pill"><strong>${esc(r.p2.name.input)}:</strong> ${esc(r.p2.sign.name)} · ${esc(r.p2.element.label)} grubu</span>
+    </div>
    </div>
 
    <div class="score-box">
@@ -677,13 +681,14 @@ function renderGuide(idx){
     <h2 style="font-size:1.8rem;margin-bottom:6px">${s.symbol} ${esc(s.name)}</h2>
     <p class="report-sub">${esc(el.label)} elementi · ${esc(s.planet)} · Uğurlu gün: ${esc(s.day)} · ${esc(s.dates)}</p>
    </div>
-   <section class="story-sec"><h2>Temel mizaç</h2><p>${esc(s.core)}</p></section>
+   <section class="story-sec"><h2>Temel mizaç, huy ve su</h2><p>${esc(s.core)}</p><p>${esc(s.temperamentDetail)}</p></section>
    <section class="story-sec"><h2>Parlayan yetenekler ve şans kapıları</h2><p>${esc(s.gifts)}</p><p>${esc(s.luck)}</p></section>
    <section class="story-sec"><h2>Kadınlarda öne çıkan yanlar</h2><p>${esc(s.female)}</p></section>
    <section class="story-sec"><h2>Erkeklerde öne çıkan yanlar</h2><p>${esc(s.male)}</p></section>
-   <section class="story-sec"><h2>Aşk ve evlilik</h2><p>${esc(s.love)}</p></section>
+   <section class="story-sec"><h2>Aşk, evlilik ve ilişkide beklentisi</h2><p>${esc(s.love)}</p><p>${esc(s.expectation)}</p></section>
+   <section class="story-sec"><h2>Aile ve çocuklara yaklaşımı</h2><p>${esc(s.parenting)}</p></section>
    <section class="story-sec"><h2>İş ve para</h2><p>${esc(s.work)}</p></section>
-   <section class="story-sec"><h2>Çevre ve denge</h2><p>${esc(s.social)} En rahat anlaştığı burçlar ${esc(friends)}; tempo farkı yaşadığı burçlar ${esc(foes)}.</p><p>${esc(s.balance)}</p></section>
+   <section class="story-sec"><h2>Çevre, denge ve ona ne iyi gelir?</h2><p>${esc(s.social)} En rahat anlaştığı burçlar ${esc(friends)}; tempo farkı yaşadığı burçlar ${esc(foes)}.</p><p>${esc(s.doAndDont)}</p><p>${esc(s.balance)}</p></section>
   </article>
  `;
 }

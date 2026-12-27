@@ -1,5 +1,5 @@
 // Sentez Motoru: İsim + Anne Adı + Kök Sayı + Harf Elementi + İsteğe Bağlı Doğum Gökyüzü
-// Tüm hesapları arka planda birleştirir ve okura tekrarsız, derin, sade İstanbul Türkçesiyle 6 bölümlü tek rapor sunar.
+// Tüm katmanları arka planda birleştirir ve okura tekrarsız, derin, sade İstanbul Türkçesiyle 7-8 bölümlü tek rapor sunar.
 import {ELEMENTS,PLANETS_SIMPLE,ZODIAC} from './zodiac-data.js';
 import {ROOT_NUMBERS} from './ebced-readings.js';
 
@@ -59,6 +59,13 @@ const BIRTH_WEEKDAY_NOTE = [
  'Cumartesi günü doğduğun için Satürn’ün sabrı ve dayanıklılığı seni sağlamlaştırır; zaman ilerledikçe birikimin, itibarın ve sözünün ağırlığı düzenli yükselir.'
 ];
 
+const ELEMENT_FAMILY_NOTE = {
+ ates:'Ev içinde canlı, hareketli ve açık sözlü bir aile ortamı kurarsın; sevdiklerinin önünde dağ gibi durur, pasif beklemek yerine sorunları hemen çözersin.',
+ toprak:'Evinin huzurunu, sofrasını ve maddi güvencesini her şeyin önüne koyarsın; ailenin tüm fertleri zor zamanlarda senin sakinliğine ve sağlamlığına yaslanır.',
+ hava:'Evde konuşkan, meraklı ve neşeli bir ortam kurarsın; aile içinde baskı kurmak yerine fikir alışverişiyle ve ortak sohbetle bağ kurmayı seçersin.',
+ su:'Aile bağları senin için hayatın kalbidir; evdekilerin moralini sözsüz anlar, sıcak ve koruyucu bir yuva duygusunu yıllarca yaşatırsın.'
+};
+
 export function synthesizePersonalReport(personal, zayice = null, birthWeekday = null){
  const {person,sign,element,ruler,friends,foes,letterElements,genderReading,esmaPersonal} = personal;
  const dominantLetterEl = letterElements[0]?.id || sign.element;
@@ -66,7 +73,7 @@ export function synthesizePersonalReport(personal, zayice = null, birthWeekday =
  const nameRoot = ROOT_NUMBERS[person.vasat];
 
  // 1. Üst Özet
- let overview = `${person.input}, adın ve anne adın birlikte hesaplandığında Yıldızname burcun ${sign.name}, elementin ${element.label} ve yönetici gezegenin ${ruler.name} çıkıyor. ${crossNote}`;
+ let overview = `${person.input}, adın ve anne adın birlikte hesaplandığında Yıldızname burcun ${sign.name}, grubun ${element.label} ve yönetici gezegenin ${ruler.name} çıkıyor. ${crossNote}`;
  if(zayice){
   const sunS = zayice.planets[0].sign;
   const moonS = zayice.planets[1].sign;
@@ -76,8 +83,8 @@ export function synthesizePersonalReport(personal, zayice = null, birthWeekday =
    : ` Doğum gökyüzünde Güneş’in ${sunS.name}, Ay’ın ${moonS.name} ve Yükselen’in ${ascS.name} burcunda; bu yüzden ${sign.name} mizacın dışarıya ${ascS.name} duruşuyla yansırken iç dünyanda ${moonS.name} duygusallığı ağır basıyor.`;
  }
 
- // 2. Karakterin ve Duruşun
- const characterParagraphs = [sign.core];
+ // 2. Karakterin, Huyun ve Suyun
+ const characterParagraphs = [sign.core, sign.temperamentDetail];
  if(genderReading) characterParagraphs.push(genderReading);
  if(birthWeekday !== null && BIRTH_WEEKDAY_NOTE[birthWeekday]){
   characterParagraphs.push(BIRTH_WEEKDAY_NOTE[birthWeekday]);
@@ -90,43 +97,61 @@ export function synthesizePersonalReport(personal, zayice = null, birthWeekday =
   characterParagraphs.push(`${sectSentence} Doğum haritanda en baskın çalışan gezegen ${topPlanet.name}; bu yüzden hayatındaki büyük dönüm noktalarında ${topPlanet.name} niteliği belirleyici olur.`);
  }
 
- // 3. Parladığın Yetenekler ve Şans Kapıların (Olumlu ve güçlü yanlar — detaylı, tekrarsız)
+ // 3. Parladığın Yetenekler ve Şans Kapıların
  const giftParagraphs = [
   sign.gifts,
   `Kendi adının taşıdığı ${person.vasat} kök sayısı (${nameRoot.title.toLowerCase()}) sana ayrı bir destek katmanı ekliyor. ${nameRoot.strength}`
  ];
 
- // 4. Aşk, Evlilik ve Aile
- const loveParagraphs = [sign.love];
+ // 4. Aşk, Evlilik ve İlişkide Beklentilerin
+ const loveParagraphs = [sign.love, sign.expectation];
  if(zayice){
   const marriageLot = zayice.lots.find(l=>l.id==='nikah');
   const moonS = zayice.planets[1].sign;
   loveParagraphs.push(`Doğum anında Ay’ın ${moonS.name}, evlilik göstergenin ise ${marriageLot.sign.name} burcunda yer alması duygusal güven ihtiyacını belirginleştiriyor. Ev içinde ${moonS.name} burcunun aradığı sıcaklığı bulduğunda ve ${marriageLot.sign.name} dengesiyle iletişim kurduğunda ilişkinin ömrü çok uzun olur.`);
- } else {
-  const topFriends = friends.slice(0,2).map(f=>f.name).join(' ve ');
-  loveParagraphs.push(`Uzun ömürlü bir evlilikte seni en çok besleyen ortam, niyetin açık konuşulduğu ve emeğin takdir edildiği bir ev düzenidir. Özellikle ${topFriends} mizacına yakın eşlerle günlük tempoda ve aile kararlarında çok daha rahat aynı sayfada buluşursun.`);
  }
 
- // 5. İş, Para ve Bereket
+ // 5. Aile Düzeni ve Çocuklara Yaklaşımın
+ const familyParagraphs = [
+  sign.parenting,
+  `${ELEMENT_FAMILY_NOTE[sign.element]} Kendi kurduğun yuvada ${sign.name} burcunun doğasına uygun olarak sevgiyi hem sorumlulukla hem açık iletişimle birleştirdiğinde evin bereketi ve huzuru yıllarca sürer.`
+ ];
+
+ // 6. İş, Para ve Bereket Yolun
  const workParagraphs = [sign.work, sign.luck];
  if(zayice){
   const fortuneLot = zayice.lots.find(l=>l.id==='saadet');
   workParagraphs.push(`Doğum gökyüzündeki bereket göstergen ${fortuneLot.sign.name} burcunda yerleşiyor; bu alanın gerektirdiği sabırlı ve planlı adımları attığında emeğin çok daha rahat karşılık bulur.`);
  }
 
- // 6. İnsan İlişkilerin ve Çevren
- const friendNames = friends.map(f=>f.name).join(', ');
- const foeNames = foes.map(f=>f.name).join(' ve ');
+ // 7. İnsan İlişkilerin, Benzerlerin ve Zıtların
+ const friendList = friends.map(f=>`${f.name} (${ELEMENTS[f.element].label})`).join(', ');
+ const foeList = foes.map(f=>`${f.name} (${ELEMENTS[f.element].label})`).join(' ve ');
  const socialParagraphs = [
   sign.social,
-  `Mizaç olarak en kolay kenetlendiğin ve birlikte üretmekten keyif aldığın burçlar ${friendNames}. Buna karşılık ${foeNames} burçlarıyla tempo ve üslup farkı daha çabuk hissedilir; onlarla iş ya da dostluk kurarken sınırları ve beklentileri baştan netleştirmek bağı çok sağlam tutar.`
+  `Mizaç olarak aynı frekansta buluştuğun ve birlikte üretmekten keyif aldığın burçlar ${friendList}. Buna karşılık ${foeList} burçlarıyla tempo ve üslup zıtlığı daha çabuk hissedilir; onlarla dostluk ya da iş kurarken sınırları ve beklentileri baştan açık konuşmak gereksiz gerilimi önler.`
  ];
 
- // 7. Yaşam Ritmin, Dönemin ve Denge Önerin
- let timingTitle = 'Seni Dengeleyen Alışkanlıklar ve Uğurlu Ritim';
- const timingParagraphs = [];
+ // 8. Sana Ne İyi Gelir, Ne Doğrudur? (+ varsa Dönem ve Yıl Odağı)
+ const esmaShow = esmaPersonal?.exact?.length ? esmaPersonal.exact[0] : esmaPersonal?.nearest;
+ const adviceParagraphs = [
+  sign.doAndDont,
+  `${sign.balance} ${nameRoot.balance}`,
+  `Haftanın sana en rahat akan günü ${sign.day}. Önemli görüşmelerini, yeni adımlarını ve kişisel kararlarını bu güne koymak ritmini destekler; doğal renklerden ${sign.color.toLowerCase()}, taşlardan ise ${sign.stone.toLowerCase()} mizacınla uyumludur.${esmaShow ? ` İsminin sayısal karşılığına en yakın manevi anlam ${esmaShow.name} ("${esmaShow.meaning}") kavramında toplanır.` : ''}`
+ ];
+
+ const sections = [
+  {id:'karakter',title:'Karakterin, Huyun ve Suyun',paragraphs:characterParagraphs},
+  {id:'yetenek',title:'Parladığın Yetenekler ve Şans Kapıların',paragraphs:giftParagraphs},
+  {id:'ask',title:'Aşk, Evlilik ve İlişkide Beklentilerin',paragraphs:loveParagraphs},
+  {id:'aile',title:'Aile Düzeni ve Çocuklara Yaklaşımın',paragraphs:familyParagraphs},
+  {id:'is',title:'İş, Para ve Bereket Yolun',paragraphs:workParagraphs},
+  {id:'cevre',title:'İnsan İlişkilerin, Benzerlerin ve Zıtların',paragraphs:socialParagraphs},
+  {id:'rehber',title:'Sana Ne İyi Gelir, Ne Doğrudur?',paragraphs:adviceParagraphs}
+ ];
+
  if(zayice){
-  timingTitle = 'Şu Anki Yaşam Dönemin ve Yılın Odağı';
+  const timingParagraphs = [];
   if(zayice.profection){
    const yFocus = YEAR_FOCUS_SIMPLE[(zayice.profection.house - 1) % 12];
    const yRuler = PLANETS_SIMPLE.find(p=>p.id===zayice.profection.ruler.id);
@@ -139,16 +164,14 @@ export function synthesizePersonalReport(personal, zayice = null, birthWeekday =
     : `${zayice.firdaria.activeMain.startAge}–${zayice.firdaria.activeMain.endAge} yaş`;
    timingParagraphs.push(`Uzun vadeli yaşam çizginde (${span}) ${chText}`);
   }
-  timingParagraphs.push(`${sign.balance} Haftanın sana en rahat akan günü ${sign.day}; önemli görüşmelerini ve yeni başlangıçlarını bu güne koymak ritmini destekler.`);
- } else {
-  const esmaShow = esmaPersonal?.exact?.length ? esmaPersonal.exact[0] : esmaPersonal?.nearest;
-  timingParagraphs.push(`${sign.balance} ${nameRoot.balance}`);
-  timingParagraphs.push(`Haftanın sana en rahat akan günü ${sign.day}. Önemli görüşmelerini, yeni adımlarını ve kişisel kararlarını bu güne denk getirmek iç ritmini destekler; doğal renklerden ${sign.color.toLowerCase()}, taşlardan ise ${sign.stone.toLowerCase()} mizacınla uyumludur.${esmaShow ? ` İsminin sayısal karşılığına en yakın manevi anlam ise ${esmaShow.name} ("${esmaShow.meaning}") kavramında toplanır.` : ''}`);
+  if(timingParagraphs.length){
+   sections.push({id:'donem',title:'Şu Anki Yaşam Dönemin ve Yılın Odağı',paragraphs:timingParagraphs});
+  }
  }
 
  const highlights = [
   {label:'Yıldızname Burcun',value:sign.name},
-  {label:'Elementin',value:element.label},
+  {label:'Element Grubun',value:element.label},
   {label:'Yönetici Gezegen',value:ruler.name},
   {label:'İsim Kök Sayın',value:`${person.vasat} · ${nameRoot.title.split(',')[0]}`},
   {label:'Uğurlu Günün',value:sign.day}
@@ -160,24 +183,17 @@ export function synthesizePersonalReport(personal, zayice = null, birthWeekday =
  return {
   title:`${person.input} · ${sign.name}`,
   subtitle:zayice
-   ? `${element.label} elementi · ${ruler.name} yönetimi · Doğum: ${zayice.planets[0].sign.name} Güneş, ${zayice.asc.sign.name} Yükselen`
-   : `${element.label} elementi · ${ruler.name} yönetimi · ${sign.day} günü destekli`,
+   ? `${element.label} grubu · ${ruler.name} yönetimi · Doğum: ${zayice.planets[0].sign.name} Güneş, ${zayice.asc.sign.name} Yükselen`
+   : `${element.label} grubu · ${ruler.name} yönetimi · ${sign.day} günü destekli`,
   overview,
   highlights,
-  sections:[
-   {id:'karakter',title:'Karakterin ve Duruşun',paragraphs:characterParagraphs},
-   {id:'yetenek',title:'Parladığın Yetenekler ve Şans Kapıların',paragraphs:giftParagraphs},
-   {id:'ask',title:'Aşk, Evlilik ve Aile',paragraphs:loveParagraphs},
-   {id:'is',title:'İş, Para ve Bereket',paragraphs:workParagraphs},
-   {id:'cevre',title:'İnsan İlişkilerin ve Çevren',paragraphs:socialParagraphs},
-   {id:'donem',title:timingTitle,paragraphs:timingParagraphs}
-  ],
+  sections,
   quickFacts:{
    day:sign.day,
    color:sign.color,
    stone:sign.stone,
-   friends:friendNames,
-   foes:foeNames
+   friends:friends.map(f=>f.name).join(', '),
+   foes:foes.map(f=>f.name).join(' ve ')
   }
  };
 }

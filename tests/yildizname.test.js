@@ -27,7 +27,7 @@ function assertNoDuplicateSentences(paragraphs, label){
  }
 }
 
-test('Kişisel Yıldızname 6 derin, tekrarsız bölüm üretir',()=>{
+test('Kişisel Yıldızname 7-8 derin, tekrarsız bölüm üretir',()=>{
  const p = analyzePersonal({name:'Mehmet',motherName:'Fatma',gender:'male'});
  assert.equal(p.person.kebir,92);
  assert.equal(p.mother.kebir,530);
@@ -36,7 +36,7 @@ test('Kişisel Yıldızname 6 derin, tekrarsız bölüm üretir',()=>{
  assert.equal(p.sign.name,'Oğlak');
 
  const rep = synthesizePersonalReport(p,null);
- assert.equal(rep.sections.length,6);
+ assert.equal(rep.sections.length,7);
  assertNoDuplicateSentences([rep.overview,...rep.sections.flatMap(s=>s.paragraphs)],'Kişisel Rapor');
  assert.equal(ESMA_LIST.length,99);
  assert.ok(matchEsma(92));
@@ -44,18 +44,25 @@ test('Kişisel Yıldızname 6 derin, tekrarsız bölüm üretir',()=>{
  const jd = swe.julday(1992,5,14,10.5);
  const z = calcZayice(swe,{jd,lat:41.01,lon:28.95,city:'Istanbul, TR',birthYear:1992,currentAge:34});
  const repWithSky = synthesizePersonalReport(p,z,4);
- assert.equal(repWithSky.sections.length,6);
+ assert.equal(repWithSky.sections.length,8);
  assertNoDuplicateSentences([repWithSky.overview,...repWithSky.sections.flatMap(s=>s.paragraphs)],'Doğum Gökyüzlü Kişisel Rapor');
 });
 
-test('Eş ve İlişki Uyumu (Evlilik ve İş Ortaklığı) detaylı ve tekrarsız sentez üretir',()=>{
+test('Eş ve İlişki Uyumu (Evlilik 9 bölüm, İş 7 bölüm, isimle hitap ve aynı burç tekrarsız)',()=>{
  const love = analyzeCompatibility({p1Name:'Ali',p1Mother:'Fatma',p2Name:'Zeynep',p2Mother:'Ayşe',mode:'love',includeMothers:false});
  assert.equal(love.marriage.bakiye,6);
- assert.equal(love.synthesized.sections.length,6);
+ assert.equal(love.synthesized.sections.length,9);
+ const loveJoined = [love.synthesized.overview,...love.synthesized.sections.flatMap(s=>s.paragraphs)].join(' ');
+ assert.ok(loveJoined.includes('Ali') && loveJoined.includes('Zeynep'), 'Gerçek isimlerle hitap etmeli');
+ assert.doesNotMatch(loveJoined,/\b(su tarafı|toprak tarafı|ateş tarafı|hava tarafı)\b/i, 'Genel "tarafı" yerine gerçek isim kullanılmalı');
  assertNoDuplicateSentences([love.synthesized.overview,...love.synthesized.sections.flatMap(s=>s.paragraphs)],'Eş Uyumu');
 
+ // Aynı burç çifti tekrarsızlık testi
+ const sameSign = analyzeCompatibility({p1Name:'Ali',p1Mother:'Fatma',p2Name:'Ali',p2Mother:'Fatma',mode:'love',includeMothers:false});
+ assertNoDuplicateSentences([sameSign.synthesized.overview,...sameSign.synthesized.sections.flatMap(s=>s.paragraphs)],'Aynı Burç Çifti');
+
  const work = analyzeCompatibility({p1Name:'Ahmet',p1Mother:'Emine',p2Name:'Murat',p2Mother:'Hatice',mode:'work',includeMothers:false});
- assert.equal(work.synthesized.sections.length,5);
+ assert.equal(work.synthesized.sections.length,7);
  assertNoDuplicateSentences([work.synthesized.overview,...work.synthesized.sections.flatMap(s=>s.paragraphs)],'İş Ortaklığı');
 
  assert.equal(rimAnalysis(5,5,'A','B').dominant,1);
@@ -120,7 +127,7 @@ test('Yorumlar sade İstanbul Türkçesidir (Osmanlıca jargon, muğlak söz ve 
  const bannedScary = /\b(ölüm yaşı|kesin boşan|muska yaz|büyü yap|cin çarp|kesin ihanet)\b/i;
 
  const texts = [
-  ...ZODIAC.flatMap(x=>[x.core,x.male,x.female,x.love,x.work,x.social,x.gifts,x.luck,x.balance]),
+  ...ZODIAC.flatMap(x=>[x.core,x.temperamentDetail,x.expectation,x.parenting,x.doAndDont,x.male,x.female,x.love,x.work,x.social,x.gifts,x.luck,x.balance]),
   ...Object.values(MARRIAGE_MOD9).flatMap(m=>[m.summary,m.gift,m.home,m.money,m.future]),
   ...Object.values(ROOT_NUMBERS).flatMap(r=>[r.essence,r.strength,r.balance,r.brand,r.baby]),
   ...MANSIONS.map(m=>m.reading),
