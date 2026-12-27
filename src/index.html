@@ -7,6 +7,15 @@
  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'none'">
  <title>Yıldızname · Sade ve net kişisel mizaç, eş uyumu ve ebced yorumu</title>
  <meta name="description" content="Adın ve anne adınla yıldızname raporunu çıkar; eş uyumunu, detaylı ebced analizini ve günün en uygun saatlerini sade Türkçeyle oku. Bilgilerin tarayıcında kalır.">
+ <link rel="canonical" href="https://ryleak.github.io/yildizname-app/">
+ <meta property="og:type" content="website">
+ <meta property="og:locale" content="tr_TR">
+ <meta property="og:url" content="https://ryleak.github.io/yildizname-app/">
+ <meta property="og:title" content="Yıldızname · Kişisel mizaç, eş uyumu ve ebced yorumu">
+ <meta property="og:description" content="Adın ve anne adınla yıldızname raporunu çıkar; eş uyumunu, ebced analizini ve günün saatlerini sade Türkçeyle oku.">
+ <meta name="twitter:card" content="summary">
+ <meta name="twitter:title" content="Yıldızname · Kişisel mizaç, eş uyumu ve ebced yorumu">
+ <meta name="twitter:description" content="Sade İstanbul Türkçesiyle kişisel yıldızname, eş uyumu, ebced analizi ve günün saatleri.">
  <link rel="icon" href="./star.svg">
  <link rel="stylesheet" href="./app.css">
  <script defer src="./vendor/moment.js"></script>
@@ -74,7 +83,11 @@
 
       <div id="personalError" class="error-msg" role="alert"></div>
       <button type="submit" class="primary-btn">Yıldıznamemi oluştur</button>
-      <button type="button" class="ghost-link" id="btnSamplePersonal">Örnek raporu incele (Mehmet · Fatma) →</button>
+      <div style="display:flex;flex-wrap:wrap;gap:2px 14px;margin-top:4px">
+       <button type="button" class="ghost-link" data-personal-sample="Mustafa Kemal|Zübeyde|male|1881-01-04|11:33">Örnek: Mustafa Kemal · Zübeyde →</button>
+       <button type="button" class="ghost-link" data-personal-sample="Barış|Rikkat|male||">Barış · Rikkat →</button>
+       <button type="button" class="ghost-link" data-personal-sample="Türkan|Meliha|female||">Türkan · Meliha →</button>
+      </div>
       <div class="privacy">Bilgilerin yalnız bu tarayıcıda hesaplanır; hiçbir yere gönderilmez.</div>
      </form>
     </div>
@@ -136,11 +149,17 @@
     <h1>Ebced hesapla ve yorumla</h1>
     <p class="intro-lead">Herhangi bir isim, bebek adı, marka veya kelime yaz. Yalnızca sayısal toplamını değil; kök anlamını, harflerinin element dengesini, güçlü fırsatlarını ve manevi karşılığını sade Türkçeyle oku.</p>
     <form id="ebcedForm" autocomplete="off">
-     <div class="field" style="max-width:560px">
-      <label for="eInput">İsim, marka veya kelime <small>Türkçe ya da Arapça yazabilirsin</small></label>
-      <input id="eInput" type="text" placeholder="Örn. Zeynep, Miraç, Mehmet Can veya marka adı" maxlength="80" required>
+     <div class="split-2" style="max-width:680px">
+      <div class="field">
+       <label for="eInput">İsim, marka veya kelime <small>Türkçe ya da Arapça</small></label>
+       <input id="eInput" type="text" placeholder="Örn. Alparslan, Asel, Zeynep" maxlength="80" required>
+      </div>
+      <div class="field">
+       <label for="eCompare">İkinci isimle kıyasla <small>İsteğe bağlı</small></label>
+       <input id="eCompare" type="text" placeholder="Örn. Defne veya Göktuğ" maxlength="80">
+      </div>
      </div>
-     <div class="seg seg-4" role="radiogroup" aria-label="Ne için hesaplıyorsun?" style="max-width:560px">
+     <div class="seg seg-4" role="radiogroup" aria-label="Ne için hesaplıyorsun?" style="max-width:680px">
       <label><input type="radio" name="eCtx" value="person" checked> İsim / Kişi</label>
       <label><input type="radio" name="eCtx" value="baby"> Bebek İsmi</label>
       <label><input type="radio" name="eCtx" value="brand"> Marka / İş</label>
@@ -151,9 +170,9 @@
       <button type="submit" class="primary-btn">Ebcedini hesapla ve yorumla</button>
      </div>
      <div style="display:flex;flex-wrap:wrap;gap:6px 18px;margin-top:6px">
-      <button type="button" class="ghost-link" data-ebced-sample="Zeynep|person">Örnek: Zeynep (İsim) →</button>
-      <button type="button" class="ghost-link" data-ebced-sample="Miraç|baby">Örnek: Miraç (Bebek) →</button>
-      <button type="button" class="ghost-link" data-ebced-sample="Aslan|brand">Örnek: Aslan (Marka) →</button>
+      <button type="button" class="ghost-link" data-ebced-sample="Alparslan|baby|Göktuğ">Kıyasla: Alparslan · Göktuğ →</button>
+      <button type="button" class="ghost-link" data-ebced-sample="Asel|baby|Defne">Kıyasla: Asel · Defne →</button>
+      <button type="button" class="ghost-link" data-ebced-sample="Zeynep|person|">Örnek: Zeynep →</button>
      </div>
     </form>
    </div>

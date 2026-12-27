@@ -2,7 +2,7 @@
 import {analyzePersonal} from './yildizname.js';
 import {synthesizePersonalReport} from './synthesis.js';
 import {analyzeCompatibility} from './compatibility.js';
-import {analyzeEbcedDetail} from './ebced-readings.js';
+import {analyzeEbcedDetail,compareEbcedPair} from './ebced-readings.js';
 import {planetaryHours} from './hours.js';
 import {ZODIAC,ELEMENTS} from './zodiac-data.js';
 import {renderZayiceSvg} from './wheel.js';
@@ -177,7 +177,10 @@ async function runPersonal(args){
  try{
   const personal = analyzePersonal(args);
   let zayice = null;
+  let birthWeekday = null;
   if(args.birthDate){
+   const [by,bm,bd] = args.birthDate.split('-').map(Number);
+   birthWeekday = new Date(Date.UTC(by,bm-1,bd)).getUTCDay();
    const c = args.city || DEFAULT_CITY;
    const u = localToUtc(args.birthDate,args.birthTime || '12:00',c.zone,c.lon);
    const birthYear = Number(args.birthDate.slice(0,4));
@@ -187,7 +190,7 @@ async function runPersonal(args){
     birthYear,currentAge:age >= 0 ? age : null
    });
   }
-  const rep = synthesizePersonalReport(personal,zayice);
+  const rep = synthesizePersonalReport(personal,zayice,birthWeekday);
   const esmaShow = personal.esmaPersonal?.exact?.length ? personal.esmaPersonal.exact[0] : personal.esmaPersonal?.nearest;
 
   const jumpHtml = rep.sections.map(s=>`<a href="#psec-${s.id}">${esc(s.title)}</a>`).join('');
@@ -438,6 +441,16 @@ function runEbced(args){
  errBox.classList.remove('show');
  try{
   const r = analyzeEbcedDetail(args);
+  const cmp = args.compareWith ? compareEbcedPair(args, args.compareWith) : null;
+  const compareBlock = cmp ? `
+   <section class="story-sec" style="padding:18px 20px;background:var(--wash);border-radius:16px">
+    <h2>İki İsim Kıyaslaması · ${esc(cmp.a.calc.input)} (${cmp.a.calc.kebir}) ve ${esc(cmp.b.calc.input)} (${cmp.b.calc.kebir})</h2>
+    <p>${esc(cmp.summary)}</p>
+    <div class="split-2" style="margin-top:12px">
+     <div><strong>${esc(cmp.a.calc.input)}</strong> · Ebced ${cmp.a.calc.kebir} · Kök ${cmp.a.rootNo} · ${esc(cmp.a.sign.name)} · ${esc(cmp.a.topEl.label)} (%${cmp.a.topEl.pct})</div>
+     <div><strong>${esc(cmp.b.calc.input)}</strong> · Ebced ${cmp.b.calc.kebir} · Kök ${cmp.b.rootNo} · ${esc(cmp.b.sign.name)} · ${esc(cmp.b.topEl.label)} (%${cmp.b.topEl.pct})</div>
+    </div>
+   </section>` : '';
   const jumpHtml = r.sections.map(s=>`<a href="#esec-${s.id}">${esc(s.title)}</a>`).join('');
   const sectionsHtml = r.sections.map(s=>`
    <section class="story-sec" id="esec-${s.id}">
@@ -487,6 +500,7 @@ function runEbced(args){
    </div>
 
    <div class="lead-quote">${esc(r.overview)}</div>
+   ${compareBlock}
    ${elBars}
    <nav class="jump-links no-print" aria-label="Bölümler">${jumpHtml}</nav>
 
@@ -562,7 +576,11 @@ function runEbced(args){
 function handleEbcedSubmit(e){
  e.preventDefault();
  const context = document.querySelector('input[name="eCtx"]:checked')?.value || 'person';
- runEbced({input:$('eInput').value.trim(),context,teMerbuta:400,sedde:1,rawArabic:''});
+ runEbced({
+  input:$('eInput').value.trim(),
+  compareWith:$('eCompare').value.trim(),
+  context,teMerbuta:400,sedde:1,rawArabic:''
+ });
 }
 
 // 4. CANLI GÖKYÜZÜ VE GÜNÜN SAATLERİ
@@ -705,10 +723,18 @@ async function init(){
  });
  $('cardShowName').addEventListener('change',refreshCard);
 
- $('btnSamplePersonal').addEventListener('click',()=>{
-  $('pName').value = 'Mehmet';
-  $('pMother').value = 'Fatma';
-  runPersonal({name:'Mehmet',motherName:'Fatma',gender:'general',teMerbuta:400,sedde:1});
+ document.querySelectorAll('[data-personal-sample]').forEach(btn=>{
+  btn.addEventListener('click',()=>{
+   const [nm,mo,gn,bd,bt] = btn.dataset.personalSample.split('|');
+   $('pName').value = nm;
+   $('pMother').value = mo;
+   const gr = document.querySelector(`input[name="pGender"][value="${gn}"]`);
+   if(gr) gr.checked = true;
+   $('pBirthDate').value = bd || '';
+   $('pBirthTime').value = bt || '12:00';
+   const city = bd ? {name:'Thessaloniki',country:'GR',lat:40.64361,lon:22.93086,zone:'Europe/Athens'} : selectedCities.p;
+   runPersonal({name:nm,motherName:mo,gender:gn,teMerbuta:400,sedde:1,birthDate:bd||'',birthTime:bt||'12:00',city});
+  });
  });
  $('btnSampleCompat').addEventListener('click',()=>{
   $('cName1').value = 'Ali';
@@ -719,11 +745,12 @@ async function init(){
  });
  document.querySelectorAll('[data-ebced-sample]').forEach(btn=>{
   btn.addEventListener('click',()=>{
-   const [val,ctx] = btn.dataset.ebcedSample.split('|');
+   const [val,ctx,cmp] = btn.dataset.ebcedSample.split('|');
    $('eInput').value = val;
+   $('eCompare').value = cmp || '';
    const r = document.querySelector(`input[name="eCtx"][value="${ctx}"]`);
    if(r) r.checked = true;
-   runEbced({input:val,context:ctx,teMerbuta:400,sedde:1,rawArabic:''});
+   runEbced({input:val,compareWith:cmp||'',context:ctx,teMerbuta:400,sedde:1,rawArabic:''});
   });
  });
 

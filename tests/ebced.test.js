@@ -66,3 +66,15 @@ test('Sözlükte olmayan Türkçe isimler kural tabanlı çevrilir ve boş dönm
  assert.ok(r.kebir > 0);
  assert.ok(r.mod12 >= 1 && r.mod12 <= 12);
 });
+
+test('TÜİK popüler ve ünlü isimler sözlükte tekrarsız biçimde yer alır',async ()=>{
+ const {readFileSync} = await import('node:fs');
+ const raw = readFileSync('src/names-dict.js','utf8');
+ const keys = [...raw.matchAll(/([a-zçğıöşüâîû]+):'/g)].map(m=>m[1]);
+ assert.equal(keys.length, new Set(keys).size, 'names-dict.js içinde tekrar eden anahtar olmamalı');
+ for(const nm of ['Alparslan','Göktuğ','Defne','Asel','Zümra','Alya','Umay','Eymen','Miran','Atlas','Mustafa Kemal','Zübeyde']){
+  const r = calcEbced(nm);
+  assert.equal(r.source,'dict',`${nm} sözlükten çözülmeli`);
+  assert.ok(r.kebir > 0);
+ }
+});

@@ -5,7 +5,7 @@ import Swiss from 'swisseph-wasm';
 import {analyzePersonal} from '../src/yildizname.js';
 import {synthesizePersonalReport} from '../src/synthesis.js';
 import {MARRIAGE_MOD9,analyzeCompatibility,rimAnalysis} from '../src/compatibility.js';
-import {ROOT_NUMBERS,analyzeEbcedDetail} from '../src/ebced-readings.js';
+import {ROOT_NUMBERS,analyzeEbcedDetail,compareEbcedPair} from '../src/ebced-readings.js';
 import {planetaryHours} from '../src/hours.js';
 import {MANSIONS,mansionFromLongitude} from '../src/mansions.js';
 import {ZODIAC,PLANETS_SIMPLE} from '../src/zodiac-data.js';
@@ -43,7 +43,7 @@ test('Kişisel Yıldızname 6 derin, tekrarsız bölüm üretir',()=>{
 
  const jd = swe.julday(1992,5,14,10.5);
  const z = calcZayice(swe,{jd,lat:41.01,lon:28.95,city:'Istanbul, TR',birthYear:1992,currentAge:34});
- const repWithSky = synthesizePersonalReport(p,z);
+ const repWithSky = synthesizePersonalReport(p,z,4);
  assert.equal(repWithSky.sections.length,6);
  assertNoDuplicateSentences([repWithSky.overview,...repWithSky.sections.flatMap(s=>s.paragraphs)],'Doğum Gökyüzlü Kişisel Rapor');
 });
@@ -73,6 +73,9 @@ test('Ebced Hesapla motoru 4 bağlam ve 9 kök sayı için eksiksiz analiz üret
   assert.equal(e.sections.length,4);
   assertNoDuplicateSentences([e.overview,...e.sections.flatMap(s=>s.paragraphs)],`Ebced (${input}/${ctx})`);
  }
+ const cmp = compareEbcedPair({input:'Asel',context:'baby'},'Defne');
+ assert.ok(cmp.summary.length > 60);
+ assert.ok(cmp.a.calc.kebir > 0 && cmp.b.calc.kebir > 0);
 });
 
 test('Günün saatleri 24 kesintisiz dilim ve günün en iyi aralıklarını üretir',()=>{

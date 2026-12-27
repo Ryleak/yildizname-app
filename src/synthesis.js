@@ -49,7 +49,17 @@ const CHAPTER_SIMPLE = {
  11:'Sadeleşme dönemindesin: artık sana hizmet etmeyen eski alışkanlıkları ve gereksiz yükleri geride bırakıyorsun.'
 };
 
-export function synthesizePersonalReport(personal, zayice = null){
+const BIRTH_WEEKDAY_NOTE = [
+ 'Pazar günü doğduğun için Güneş’in sıcaklığı seni öne çıkarır; kendi sözünü açıkça söylediğinde ve sorumluluk aldığında çevrenin saygısını hızla kazanırsın.',
+ 'Pazartesi günü doğduğun için Ay’ın sezgisi seni korur; insanları içten okur, aile ve güven bağlarını kurduğunda çok verimli yaşarsın.',
+ 'Salı günü doğduğun için Mars’ın hızı ve cesareti kanında vardır; bekleyen işleri ilk sen çözer, zorlukta geri adım atmazsın.',
+ 'Çarşamba günü doğduğun için Merkür’ün kıvrak zekâsı elini güçlendirir; konuşma, yazı, eğitim ve ticaret kapıları sana doğal olarak açık durur.',
+ 'Perşembe günü doğduğun için Jüpiter’in genişliği ve bereketi yolunu açar; büyük hedefler koyduğunda ve cömert davrandığında fırsatlar büyür.',
+ 'Cuma günü doğduğun için Venüs’ün zarafeti ve uyum gücü sende belirgindir; güzel ilişkiler, sanat ve gönül kazanma konusunda doğal bir şansın vardır.',
+ 'Cumartesi günü doğduğun için Satürn’ün sabrı ve dayanıklılığı seni sağlamlaştırır; zaman ilerledikçe birikimin, itibarın ve sözünün ağırlığı düzenli yükselir.'
+];
+
+export function synthesizePersonalReport(personal, zayice = null, birthWeekday = null){
  const {person,sign,element,ruler,friends,foes,letterElements,genderReading,esmaPersonal} = personal;
  const dominantLetterEl = letterElements[0]?.id || sign.element;
  const crossNote = ELEMENT_CROSS[`${sign.element}-${dominantLetterEl}`] || '';
@@ -69,6 +79,9 @@ export function synthesizePersonalReport(personal, zayice = null){
  // 2. Karakterin ve Duruşun
  const characterParagraphs = [sign.core];
  if(genderReading) characterParagraphs.push(genderReading);
+ if(birthWeekday !== null && BIRTH_WEEKDAY_NOTE[birthWeekday]){
+  characterParagraphs.push(BIRTH_WEEKDAY_NOTE[birthWeekday]);
+ }
  if(zayice){
   const topPlanet = PLANETS_SIMPLE.find(p=>p.id===zayice.mubtaz.id);
   const sectSentence = zayice.isDay

@@ -171,3 +171,14 @@ export function analyzeEbcedDetail({input,context='person',teMerbuta=400,sedde=1
   ]
  };
 }
+
+export function compareEbcedPair(firstArgs, secondInput){
+ const a = analyzeEbcedDetail(firstArgs);
+ const b = analyzeEbcedDetail({...firstArgs,input:secondInput,rawArabic:''});
+ const sameRoot = a.rootNo === b.rootNo;
+ const sameEl = a.topEl.id === b.topEl.id;
+ const summary = sameRoot
+  ? `${a.calc.input} (${a.calc.kebir}) ve ${b.calc.input} (${b.calc.kebir}) aynı kök sayıda (${a.rootNo}) buluşuyor; ikisi de ${a.root.title.toLowerCase()} taşıyor. Farkı yaratan nokta harflerin element dengesi: ${a.calc.input} %${a.topEl.pct} ${a.topEl.label.toLowerCase()}, ${b.calc.input} ise %${b.topEl.pct} ${b.topEl.label.toLowerCase()} ağırlıklı çalışıyor.`
+  : `${a.calc.input} (${a.calc.kebir}, kök ${a.rootNo}) daha çok ${a.root.title.toLowerCase()} ve ${a.topEl.label.toLowerCase()} ağırlığıyla öne çıkarken; ${b.calc.input} (${b.calc.kebir}, kök ${b.rootNo}) tarafı ${b.root.title.toLowerCase()} ve ${b.topEl.label.toLowerCase()} tonuyla dikkat çekiyor.${sameEl ? ' İki isimde de aynı harf elementi baskın olduğundan benzer bir tempo taşırlar.' : ' İki ismin element tonu farklı olduğu için hangisini seçeceğin aradığın enerjiye göre netleşir.'}`;
+ return {a,b,summary};
+}
